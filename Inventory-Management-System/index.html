@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abdullah Soha | Stock Ledger</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f5;color:#152f42;margin:0;font:16px/1.5 system-ui}main,header{max-width:1000px;margin:auto;padding:28px}header,.row,form{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #cdd8da}small,label,header,summary{font-weight:600}small{color:#00695d;letter-spacing:1px}h1{font-size:clamp(38px,6vw,60px);line-height:1.1;letter-spacing:-2px;margin:12px 0}p{margin:8px 0 20px;max-width:670px}section{background:white;border:1px solid #dce2e2;border-radius:16px;overflow:hidden}article{background:#123345;color:white;padding:22px;display:flex;justify-content:space-around;gap:18px;flex-wrap:wrap}strong{display:block;font-size:25px}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:12px 18px;border-bottom:1px solid #e6eded}th{font-size:13px;color:#526575}td:nth-child(2){width:32%}i{display:block;height:7px;background:#eef1f2;border-radius:10px}b{display:block;height:100%;border-radius:10px;background:#008978}.low{color:#9b4600}.low b{background:#eb923a}form{padding:20px;align-items:end}input,select,button{display:block;padding:10px;border:1px solid #bccacc;border-radius:7px;background:white;color:inherit;font:inherit}input{width:90px}button{cursor:pointer}button[type=submit]{background:#00695d;color:white}output{display:block;padding:0 20px 16px}details{padding:16px 0}summary{cursor:pointer}footer{padding:20px 0;color:#526575;font-size:14px}@media(max-width:650px){main,header{padding:14px}td,th{padding:10px 5px;font-size:13px}article{padding:14px;justify-content:space-between;font-size:12px}strong{font-size:17px}form{padding:14px}select{max-width:100%}td:nth-child(2){width:21%}}
+</style>
+<header>Abdullah Soha <span>Software &amp; Database Developer</span></header>
+<main><small>KABUL, AFGHANISTAN &nbsp; / &nbsp; PORTFOLIO DEMO</small>
+<h1>Stock Ledger</h1><p>Try issuing eight wireless mice. Only seven are available. Receive a delivery first and see how stock levels, reorder alerts and inventory value change.</p>
+<section><article id="stats"></article>
+<table><thead><tr><th>Product</th><th>On hand</th><th>Alert at</th><th>Status</th></tr></thead><tbody></tbody></table>
+<form><label>Product<select id="sku"></select></label><label>Movement<select id="kind"><option value="-1">Issue</option><option value="1">Receive</option></select></label><label>Units<input type="number" min="1" max="1000000" required value="8"></label><button type="submit">Record movement</button><button type="reset">Reset</button></form>
+<output aria-live="polite"></output></section>
+<details><summary>View movement history</summary><ol></ol></details>
+<details><summary>How the database works</summary><p>Each receipt adds a positive entry and each issue adds a negative one. SQLite sums entries by product and checks the balance before accepting a withdrawal. A unique reference prevents a repeated request from counting twice.</p><p>This browser simulation uses fictional data in memory. The separate Python project implements the database and API. Reload to clear changes.</p></details>
+<footer>Abdullah Soha · Computer Science, Kardan University, 2023<br>Python · SQL · JavaScript · Database design and administration</footer></main>
+<script>
+const original=[{"sku": "KB-01", "name": "USB keyboard", "threshold": 8, "unit_afn": 650, "qty": 18}, {"sku": "MS-02", "name": "Wireless mouse", "threshold": 10, "unit_afn": 420, "qty": 7}, {"sku": "HB-03", "name": "USB-C hub", "threshold": 5, "unit_afn": 1250, "qty": 9}, {"sku": "CB-04", "name": "HDMI cable", "threshold": 12, "unit_afn": 280, "qty": 12}, {"sku": "SD-05", "name": "SSD 512 GB", "threshold": 4, "unit_afn": 2600, "qty": 6}];
+const q=s=>document.querySelector(s), product=q('#sku'), out=q('output');
+let rows;
+original.forEach((a,i)=>product.add(new Option(a.name,i,i===1,i===1)));
+function show(){
+ const total=rows.reduce((n,a)=>n+a.qty,0),value=rows.reduce((n,a)=>n+a.qty*a.unit_afn,0);
+ q('#stats').innerHTML='<div>Total units<strong>'+total+'</strong></div><div>Inventory value<strong>'+value.toLocaleString('en-US')+' AFN</strong></div><div>Reorder alerts<strong>'+rows.filter(a=>a.qty<=a.threshold).length+'</strong></div>';
+ q('tbody').innerHTML=rows.map(a=>{let low=a.qty<=a.threshold;return '<tr class="'+(low?'low':'')+'"><td>'+a.name+'</td><td>'+a.qty+'<i><b style="width:'+Math.min(100,50*a.qty/a.threshold)+'%"></b></i></td><td>'+a.threshold+'</td><td>'+(low?'Reorder':'In stock')+'</td></tr>'}).join('');
+}
+function reset(){rows=original.map(a=>({...a}));q('ol').replaceChildren();out.textContent='Sample data · Changes last until you reload.';show()}
+q('form').onreset=reset;
+q('form').onsubmit=e=>{e.preventDefault();let a=rows[product.value],d=Number(q('input').value)*Number(q('#kind').value);
+if(a.qty+d<0){out.textContent='Insufficient stock. Only '+a.qty+' available.';return}
+a.qty+=d;show();let li=document.createElement('li');li.textContent=a.name+' · '+(d>0?'Received ':'Issued ')+Math.abs(d)+' · Balance '+a.qty;q('ol').prepend(li);out.textContent=li.textContent};reset();
+</script></html>
